@@ -242,11 +242,39 @@
       .empty p {
         margin-top: 8px;
       }
+      #order {
+        margin: 8px 0 4px;
+      }
       .orderRow {
         display: flex;
         align-items: center;
         gap: 5px;
-        padding: 4px 0;
+        height: 40px;
+        padding: 3px 4px;
+        position: relative;
+        border-radius: 7px;
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+        transition: transform 140ms cubic-bezier(.2,.8,.2,1);
+      }
+      .orderRow::before {
+        content: "";
+        width: 10px;
+        height: 14px;
+        margin: 0 4px;
+        background: radial-gradient(circle, currentColor 1px, transparent 1.4px) 0 0 / 5px 5px;
+        color: var(--soft);
+      }
+      .orderRow:hover {
+        background: var(--wash);
+      }
+      .orderRow.dragging {
+        z-index: 1;
+        background: var(--bg);
+        box-shadow: inset 0 0 0 1px var(--line), 0 3px 9px #0002;
+        cursor: grabbing;
+        transition: none;
       }
       .orderRow span {
         flex: 1;
@@ -519,7 +547,7 @@
         <h1>Format order</h1>
         <button class="action" id="done">Done</button>
       </div>
-      <p class="quiet">Your first format appears at the top.</p>
+      <p class="quiet">Drag a format or use the arrows to move it.</p>
       <div id="order"></div>
       <button class="link" id="reset">Restore default order</button>
     </aside>
@@ -545,12 +573,12 @@
         Think I’d be a good fit for your team?
       </h1>
       <p class="byline">
-        I’m Izaias. I design and build tools like this one. If someone on your
+        I’m Izaias Cavalcanti. I design and build tools like this one. If someone on your
         team comes to mind, here’s a note you can make your own.
       </p>
       <label class="noteLabel" for="intro">Your introduction</label>
       <textarea id="intro" rows="5">
-Thought you might like Izaias’s work. He designed and built Color Catcher, the Figma plugin I’ve been using. Here’s his portfolio: https://portfolio.izaias.xyz</textarea>
+Thought you might like the work of Izaias Cavalcanti. He designed and built Color Catcher, the Figma plugin I’ve been using. Here’s his portfolio: https://portfolio.izaias.xyz</textarea>
       <button id="copyIntro" class="primary">Copy introduction</button>
       <div class="portfolioLine">
         <button id="portfolio" class="link">portfolio.izaias.xyz ↗</button
@@ -875,21 +903,14 @@ Thought you might like Izaias’s work. He designed and built Color Catcher, the
           ...order.map((f, i) => {
             const row = document.createElement("div");
             row.className = "orderRow";
-            row.draggable = true;
-            row.ondragstart = (e) => e.dataTransfer.setData("text/plain", f);
-            row.ondragover = (e) => e.preventDefault();
-            row.ondrop = (e) => {
-              e.preventDefault();
-              const from = order.indexOf(e.dataTransfer.getData("text/plain"));
-              if (from >= 0) move(from, i);
-            };
+            row.onpointerdown = (event) => startReorder(event, row, i);
             const label = document.createElement("span");
             label.textContent = labels[f];
             row.append(label);
             for (const d of [-1, 1]) {
               const b = button(
                 d < 0 ? "↑" : "↓",
-                () => move(i, i + d),
+                () => move(i, i + d, d),
                 "action",
               );
               b.setAttribute(
@@ -903,12 +924,84 @@ Thought you might like Izaias’s work. He designed and built Color Catcher, the
           }),
         );
       }
-      function move(from, to) {
+      let cancelReorder;
+      function startReorder(event, row, from) {
+        if (!event.isPrimary || event.button !== 0 || event.target.closest("button") || cancelReorder) return;
+        const list = $("order"), panel = $("settings");
+        const rows = Array.from(list.children);
+        const height = row.offsetHeight;
+        const startY = event.clientY;
+        const grabOffset = startY - row.getBoundingClientRect().top;
+        const pointerId = event.pointerId;
+        let y = startY, to = from, dragging = false, frame = 0;
+
+        function preview() {
+          const bounds = panel.getBoundingClientRect();
+          const edge = 28;
+          if (y < bounds.top + edge) panel.scrollTop -= Math.min(9, bounds.top + edge - y);
+          if (y > bounds.bottom - edge) panel.scrollTop += Math.min(9, y - bounds.bottom + edge);
+          const offset = Math.max(0, Math.min((rows.length - 1) * height,
+            y - grabOffset - list.getBoundingClientRect().top));
+          to = Math.round(offset / height);
+          rows.forEach((item, index) => {
+            let shift = 0;
+            if (item === row) shift = offset - from * height;
+            else if (index > from && index <= to) shift = -height;
+            else if (index < from && index >= to) shift = height;
+            item.style.transform = "translateY(" + shift + "px)";
+          });
+          frame = requestAnimationFrame(preview);
+        }
+        function track(e) {
+          if (e.pointerId !== pointerId) return;
+          y = e.clientY;
+          if (!dragging && Math.abs(y - startY) >= 3) {
+            dragging = true;
+            row.classList.add("dragging");
+            preview();
+          }
+        }
+        function finish(commit) {
+          cancelAnimationFrame(frame);
+          row.onpointermove = row.onpointerup = row.onlostpointercapture = row.onpointercancel = null;
+          window.removeEventListener("keydown", escape);
+          window.removeEventListener("blur", cancel);
+          cancelReorder = null;
+          if (row.hasPointerCapture(pointerId)) row.releasePointerCapture(pointerId);
+          row.classList.remove("dragging");
+          for (const item of rows) item.style.transform = "";
+          if (commit && dragging && from !== to) move(from, to);
+        }
+        function cancel() { finish(false); }
+        function escape(e) { if (e.key === "Escape") { e.preventDefault(); cancel(); } }
+        row.setPointerCapture(pointerId);
+        cancelReorder = cancel;
+        row.onpointermove = track;
+        row.onpointerup = (e) => {
+          if (e.pointerId !== pointerId) return;
+          track(e);
+          if (dragging) {
+            cancelAnimationFrame(frame);
+            preview();
+          }
+          finish(true);
+        };
+        row.onpointercancel = row.onlostpointercapture = (e) => {
+          if (e.pointerId === pointerId) cancel();
+        };
+        window.addEventListener("keydown", escape);
+        window.addEventListener("blur", cancel);
+      }
+      function move(from, to, direction) {
         const f = order.splice(from, 1)[0];
         order.splice(to, 0, f);
         save("formatOrder", order);
         renderOrder();
-        $("order").children[to].querySelector("button:not(:disabled)").focus();
+        if (direction) {
+          const buttons = $("order").children[to].querySelectorAll("button");
+          const preferred = direction > 0 ? 1 : 0;
+          (buttons[preferred].disabled ? buttons[1 - preferred] : buttons[preferred]).focus();
+        }
         $("announce").textContent =
           labels[f] + " moved to position " + (to + 1);
       }
