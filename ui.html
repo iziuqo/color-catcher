@@ -352,7 +352,13 @@
           transform: scale(1);
         }
       }
+      #inspector {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
       .maker {
+        margin-top: auto;
         padding-top: 8px;
       }
       .maker button {
@@ -509,7 +515,7 @@
       <footer class="maker">
         <button id="makerLink">
           <span class="makerDot"></span
-          ><span id="makerLabel">Made by Izaias</span
+          ><span>Meet the designer</span
           ><span aria-hidden="true">↗</span>
         </button>
       </footer>
@@ -635,9 +641,6 @@ Thought you might like Izaias’s work. He designed and built Color Catcher, the
         $("pin").disabled = !ready;
       }
       function renderShelf() {
-        $("makerLabel").textContent = shelf.length
-          ? "Introduce Izaias to your team"
-          : "Made by Izaias";
         const focus = document.activeElement.dataset.identity;
         $("history").hidden = !shelf.length;
         $("shelf").replaceChildren(
