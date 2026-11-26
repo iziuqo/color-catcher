@@ -1902,7 +1902,7 @@ figma.ui.onmessage = async msg => {
   } else if (msg.type === 'save') {
     if (msg.key !== 'formatOrder' && msg.key !== 'catchShelf') return;
     storageWrites = storageWrites.then(() => figma.clientStorage.setAsync(msg.key, msg.value)).catch(() => figma.ui.postMessage({type:'storage-error'}));
-  } else if (msg.type === 'portfolio') figma.openExternal('https://izaias.xyz');
+  } else if (msg.type === 'portfolio') figma.openExternal('https://portfolio.izaias.xyz');
 };
 figma.on('selectionchange', refreshSelection);
 let timer: number;

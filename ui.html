@@ -298,6 +298,157 @@
       [hidden] {
         display: none !important;
       }
+      .sample {
+        height: 92px;
+        border-radius: 12px;
+        box-shadow: 0 2px 4px #0001;
+      }
+      #sampleHex {
+        position: absolute;
+        left: 10px;
+        bottom: 10px;
+        background: #19191bf5;
+        color: #fff;
+        border-radius: 5px;
+        padding: 3px 6px;
+        font:
+          10px/1.4 ui-monospace,
+          monospace;
+        letter-spacing: 0.035em;
+      }
+      #formats {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 5px;
+      }
+      .row {
+        border-radius: 0;
+        padding: 6px 9px;
+        min-height: 31px;
+      }
+      .row + .row {
+        border-top: 1px solid var(--line);
+      }
+      .row:focus-visible {
+        outline-offset: -3px;
+      }
+      .row.copied .glyph {
+        animation: stamp 220ms cubic-bezier(0.2, 0.75, 0.3, 1);
+      }
+      @keyframes stamp {
+        0% {
+          transform: scale(0.75);
+        }
+        65% {
+          transform: scale(1.14);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+      .maker {
+        padding-top: 8px;
+      }
+      .maker button {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 1px;
+        font-size: 11px;
+        color: var(--soft);
+      }
+      .makerDot {
+        width: 8px;
+        height: 8px;
+        border-radius: 2px;
+        background: var(--caught, #c8ec49);
+        box-shadow: inset 0 0 0 1px #8886;
+        transform: rotate(-9deg);
+      }
+      .portfolioLine {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 12px 0;
+        padding-top: 8px;
+        border-top: 1px solid var(--line);
+      }
+      #refTitle {
+        font-size: 29px;
+        letter-spacing: -1.3px;
+        max-width: 250px;
+      }
+      .byline {
+        color: var(--soft);
+        margin: 10px 0 16px;
+      }
+      .noteLabel {
+        display: block;
+        margin-bottom: 5px;
+      }
+      #intro {
+        line-height: 1.55;
+        padding: 10px;
+        background: var(--wash);
+      }
+      #copyIntro {
+        margin-top: 8px;
+        width: 100%;
+      }
+      .fan {
+        width: 58px;
+        height: 46px;
+        position: relative;
+        margin: 14px auto 17px;
+      }
+      .fan i {
+        position: absolute;
+        inset: 5px 8px 3px;
+        border-radius: 7px;
+        transform-origin: 10% 90%;
+        box-shadow:
+          inset 0 0 0 1px #0002,
+          0 1px 3px #0002;
+      }
+      .fan i:first-child {
+        background: #ff614e;
+        transform: rotate(-30deg);
+      }
+      .fan i:nth-child(2) {
+        background: #304dfa;
+        transform: rotate(-15deg);
+      }
+      .fan i:last-child {
+        background: #d1ef51;
+      }
+      .fan i:last-child:after {
+        content: "";
+        position: absolute;
+        bottom: 5px;
+        left: 5px;
+        background: #53544a;
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+      }
+      #referral .fan {
+        margin: 18px 0 15px 5px;
+      }
+      .dot:hover,
+      .dot:focus-visible {
+        transform: translateY(-2px);
+      }
+      .dot {
+        transition: transform 140ms ease;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .dot:hover,
+        .dot:focus-visible,
+        .row:active .glyph {
+          transform: none;
+        }
+      }
       @media (prefers-reduced-motion: reduce) {
         * {
           transition: none !important;
@@ -317,6 +468,7 @@
         ><select id="paint" aria-label="Paint source"></select>
       </div>
       <section id="empty" class="empty">
+        <div class="fan" aria-hidden="true"><i></i><i></i><i></i></div>
         <h1 id="emptyTitle">Select a layer</h1>
         <p class="quiet" id="emptyText">
           Its fills and strokes will appear here.
@@ -324,7 +476,8 @@
       </section>
       <section id="result" hidden>
         <div class="sample checker">
-          <span id="pigment" class="pigment"></span>
+          <span id="pigment" class="pigment"></span
+          ><span id="sampleHex" aria-hidden="true"></span>
         </div>
         <div class="identity">
           <div>
@@ -343,6 +496,13 @@
         <h2>Saved colors</h2>
         <div id="shelf" class="shelf"></div>
       </section>
+      <footer class="maker">
+        <button id="makerLink">
+          <span class="makerDot"></span
+          ><span id="makerLabel">Made by Izaias</span
+          ><span aria-hidden="true">↗</span>
+        </button>
+      </footer>
     </main>
     <aside id="settings" hidden>
       <div class="bar">
@@ -364,20 +524,28 @@
         ><label>Email (optional)<input id="email" type="email" /></label
         ><button id="send" class="primary">Send feedback</button>
       </form>
-      <div class="signature">
-        <small>Made by Izaias Cavalcanti</small>
-        <details>
-          <summary>Think I’d be a good fit for your team?</summary>
-          <p class="intro" id="intro">
-            I thought of our team when I tried Color Catcher. Izaias Cavalcanti
-            designed and built it. Here’s his work if you’d like to take a look:
-            https://izaias.xyz
-          </p>
-          <div class="actions">
-            <button id="copyIntro" class="action">Copy introduction</button
-            ><button id="portfolio" class="link">View portfolio ↗</button>
-          </div>
-        </details>
+      <button id="contactMaker" class="link">Meet the designer ↗</button>
+    </aside>
+    <aside id="referral" hidden>
+      <div class="bar">
+        <small>Behind Color Catcher</small
+        ><button class="action" id="refBack">Back</button>
+      </div>
+      <div class="fan" aria-hidden="true"><i></i><i></i><i></i></div>
+      <h1 id="refTitle" tabindex="-1">
+        Think I’d be a good fit for your team?
+      </h1>
+      <p class="byline">
+        I’m Izaias. I design and build tools like this one. If someone on your
+        team comes to mind, here’s a note you can make your own.
+      </p>
+      <label class="noteLabel" for="intro">Your introduction</label>
+      <textarea id="intro" rows="5">
+Thought you might like Izaias’s work. He designed and built Color Catcher, the Figma plugin I’ve been using. Here’s his portfolio: https://portfolio.izaias.xyz</textarea>
+      <button id="copyIntro" class="primary">Copy introduction</button>
+      <div class="portfolioLine">
+        <button id="portfolio" class="link">portfolio.izaias.xyz ↗</button
+        ><button id="copyLink" class="link">Copy link</button>
       </div>
     </aside>
     <p id="notice" class="notice" role="status"></p>
@@ -457,6 +625,9 @@
         $("pin").disabled = !ready;
       }
       function renderShelf() {
+        $("makerLabel").textContent = shelf.length
+          ? "Introduce Izaias to your team"
+          : "Made by Izaias";
         const focus = document.activeElement.dataset.identity;
         $("history").hidden = !shelf.length;
         $("shelf").replaceChildren(
@@ -551,6 +722,7 @@
         $("backLive").hidden = !recalled;
         renderShelf();
         if (!c) return;
+        $("sampleHex").textContent = c.values.hex.toUpperCase();
         $("pigment").style.background = c.values.css;
         document.documentElement.style.setProperty(
           "--caught",
@@ -579,12 +751,13 @@
                 if (await copy(c.values[f])) {
                   if (ready) remember(c);
                   $("announce").textContent = labels[f] + " copied.";
+                  b.classList.add("copied");
                   glyph.innerHTML = icons.check;
                   clearTimeout(b.timer);
-                  b.timer = setTimeout(
-                    () => (glyph.innerHTML = icons.copy),
-                    1000,
-                  );
+                  b.timer = setTimeout(() => {
+                    glyph.innerHTML = icons.copy;
+                    b.classList.remove("copied");
+                  }, 1000);
                 }
               },
               "row",
@@ -629,7 +802,7 @@
         }
       };
       function view(id, focus) {
-        for (const v of ["inspector", "contact", "settings"])
+        for (const v of ["inspector", "contact", "settings", "referral"])
           $(v).hidden = v !== id;
         $("notice").textContent = "";
         $("manual").hidden = true;
@@ -638,10 +811,28 @@
       $("feedback").onclick = () => view("contact", "message");
       $("close").onclick = () => view("inspector", "feedback");
       $("portfolio").onclick = () => post("portfolio");
-      $("copyIntro").onclick = async () => {
-        if (await copy($("intro").textContent))
-          $("notice").textContent = "Introduction copied.";
+      let returnTo = "makerLink";
+      function showReferral(trigger) {
+        returnTo = trigger;
+        view("referral", "refTitle");
+      }
+      $("makerLink").onclick = () => showReferral("makerLink");
+      $("contactMaker").onclick = () => showReferral("contactMaker");
+      $("refBack").onclick = () =>
+        view(returnTo === "contactMaker" ? "contact" : "inspector", returnTo);
+      $("intro").oninput = () => {
+        $("copyIntro").disabled = !$("intro").value.trim();
       };
+      async function copyReferral(text, confirmation) {
+        if (await copy(text)) $("notice").textContent = confirmation;
+      }
+      $("copyIntro").onclick = () =>
+        copyReferral(
+          $("intro").value.trim(),
+          "Introduction copied. Paste it into a team chat or email.",
+        );
+      $("copyLink").onclick = () =>
+        copyReferral("https://portfolio.izaias.xyz", "Portfolio link copied.");
       $("form").onsubmit = async (e) => {
         e.preventDefault();
         $("send").disabled = true;
