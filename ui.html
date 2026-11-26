@@ -27,9 +27,15 @@
       }
       body {
         margin: 0;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
       }
       main,
       aside {
+        flex: 1 1 0;
+        min-height: 0;
+        overflow: auto;
         padding: 14px 16px 18px;
       }
       button,
@@ -230,7 +236,7 @@
         outline-offset: 1px;
       }
       .empty {
-        margin: 65px 0;
+        margin: clamp(16px, 12vh, 65px) 0;
         text-align: center;
       }
       .empty p {
@@ -352,14 +358,9 @@
           transform: scale(1);
         }
       }
-      #inspector {
-        min-height: 100vh;
-        display: flex;
-        flex-direction: column;
-      }
       .maker {
-        margin-top: auto;
-        padding-top: 8px;
+        flex: none;
+        padding: 8px 16px 14px;
       }
       .maker button {
         display: flex;
@@ -512,13 +513,6 @@
         <h2>Saved colors</h2>
         <div id="shelf" class="shelf"></div>
       </section>
-      <footer class="maker">
-        <button id="makerLink">
-          <span class="makerDot"></span
-          ><span>Meet the designer</span
-          ><span aria-hidden="true">↗</span>
-        </button>
-      </footer>
     </main>
     <aside id="settings" hidden>
       <div class="bar">
@@ -540,7 +534,6 @@
         ><label>Email (optional)<input id="email" type="email" /></label
         ><button id="send" class="primary">Send feedback</button>
       </form>
-      <button id="contactMaker" class="link">Meet the designer ↗</button>
     </aside>
     <aside id="referral" hidden>
       <div class="bar">
@@ -572,6 +565,13 @@ Thought you might like Izaias’s work. He designed and built Color Catcher, the
       hidden
       readonly
     ></textarea>
+    <footer class="maker" id="maker">
+      <button id="makerLink">
+        <span class="makerDot" aria-hidden="true"></span
+        ><span>Meet the designer</span
+        ><span aria-hidden="true">↗</span>
+      </button>
+    </footer>
     <script>
       const $ = (id) => document.getElementById(id);
       const post = (type, fields = {}) =>
@@ -817,6 +817,7 @@ Thought you might like Izaias’s work. He designed and built Color Catcher, the
       function view(id, focus) {
         for (const v of ["inspector", "contact", "settings", "referral"])
           $(v).hidden = v !== id;
+        $("maker").hidden = id !== "inspector" && id !== "contact";
         $("notice").textContent = "";
         $("manual").hidden = true;
         $(focus).focus();
@@ -824,15 +825,12 @@ Thought you might like Izaias’s work. He designed and built Color Catcher, the
       $("feedback").onclick = () => view("contact", "message");
       $("close").onclick = () => view("inspector", "feedback");
       $("portfolio").onclick = () => post("portfolio");
-      let returnTo = "makerLink";
-      function showReferral(trigger) {
-        returnTo = trigger;
+      let referralOrigin = "inspector";
+      $("makerLink").onclick = () => {
+        referralOrigin = $("contact").hidden ? "inspector" : "contact";
         view("referral", "refTitle");
-      }
-      $("makerLink").onclick = () => showReferral("makerLink");
-      $("contactMaker").onclick = () => showReferral("contactMaker");
-      $("refBack").onclick = () =>
-        view(returnTo === "contactMaker" ? "contact" : "inspector", returnTo);
+      };
+      $("refBack").onclick = () => view(referralOrigin, "makerLink");
       $("intro").oninput = () => {
         $("copyIntro").disabled = !$("intro").value.trim();
       };
