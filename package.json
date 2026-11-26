@@ -1,12 +1,12 @@
 {
   "name": "color-catcher",
-  "version": "1.0.0",
+  "version": "1.3.0",
   "description": "",
   "main": "index.js",
   "scripts": {
     "build": "tsc",
     "watch": "tsc -w",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "npm run build && node --test tests/*.cjs"
   },
   "keywords": [],
   "author": "",
