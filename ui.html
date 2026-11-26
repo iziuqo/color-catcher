@@ -100,6 +100,11 @@
       label {
         color: var(--soft);
       }
+      #feedback {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
       .link {
         padding: 4px 5px;
         font-size: 11px;
@@ -461,7 +466,12 @@
     <main id="inspector">
       <div class="bar">
         <strong id="context">Selection</strong
-        ><button class="link" id="feedback">Feedback</button>
+        ><button class="link" id="feedback">
+          <svg aria-hidden="true" focusable="false" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4.5 2.5h7a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H7l-3.5 2.25V11.2a2 2 0 0 1-1-1.7v-5a2 2 0 0 1 2-2Z"/>
+            <path d="M5.5 6.75h5"/>
+          </svg>
+          Feedback</button>
       </div>
       <div class="tools" id="pickers">
         <select id="layer" aria-label="Selected layer"></select
