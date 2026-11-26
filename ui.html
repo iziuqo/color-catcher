@@ -724,8 +724,8 @@
         renderOrder();
       };
       window.onmessage = (e) => {
-        if (e.source !== parent) return;
-        const m = e.data.pluginMessage;
+        // Figma Desktop relays plugin messages through its sandbox frames.
+        const m = e.data?.pluginMessage;
         if (!m) return;
         if (m.type === "selection") {
           layers = m.layers;
